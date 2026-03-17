@@ -1,0 +1,39 @@
+[project]
+name = "pdf-tools"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Rohit", email = "Rohit.Gupt@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openpyxl>=3.1.5",
+    "pandas>=2.3.3",
+    "playwright>=1.58.0",
+    "pypdf>=6.8.0",
+    "pyyaml>=6.0.3",
+    "rich>=14.3.3",
+    "rich-tools>=0.6.0",
+]
+
+[project.scripts]
+pdf-tools = "pdf_tools:main"
+pdfscan = "pdf_tools.cli:main"
+url_to_pdf = "pdf_tools.url_to_pdf:main"
+substack_to_pdf = "pdf_tools.substack_pdf:main"
+
+[build-system]
+requires = ["uv_build>=0.10.7,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pandas-stubs>=3.0.0.260204",
+    "pytest>=9.0.2",
+    "types-pyyaml>=6.0.12.20250915",
+]
+
+[[tool.mypy.overrides]]
+module = ["pdf_tools.*"]
+follow_untyped_imports = true

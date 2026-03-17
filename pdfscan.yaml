@@ -1,0 +1,7 @@
+logging:
+  log_file: logs/pdfscan.log         # Project-specific log location
+  max_bytes: 10000000                # 10 MB rotating log size
+  backup_count: 10                   # Keep 10 rotated logs
+  level: DEBUG                       # More verbose logging for this project
+
+

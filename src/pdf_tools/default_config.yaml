@@ -1,0 +1,6 @@
+logging:
+  log_file: pdfscan.log        # Default log file name (relative to working directory)
+  max_bytes: 5000000           # 5 MB rotating log size
+  backup_count: 5              # Keep 5 rotated logs
+  level: INFO                  # Logging level (DEBUG, INFO, WARNING, ERROR)
+
