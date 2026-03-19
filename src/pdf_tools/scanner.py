@@ -1,22 +1,41 @@
 import os
 import logging
+from typing import Dict, List, Optional, Any
 from pypdf import PdfReader
-from .utils import parse_pdf_date
+from .utils import parse_pdf_date, validate_pdf_path
 # import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-def extract_pdf_metadata(pdf_path):
+def extract_pdf_metadata(pdf_path: str) -> Dict[str, Optional[Any]]:
+    """Extract metadata and basic properties from a PDF file.
+
+    Args:
+        pdf_path (str): Absolute or relative path to the PDF file.
+
+    Returns:
+        Dict[str, Optional[Any]]: A dictionary containing metadata fields:
+            - file_name (str): Name of the PDF file.
+            - file_path (str): Directory containing the file.
+            - size_mb (float | None): File size in megabytes.
+            - pages (int | None): Number of pages in the PDF.
+            - title (str | None): Title metadata field.
+            - created (str | None): Parsed creation date.
+            - modified (str | None): Parsed modification date.
+            - status (str): "OK" or an error message.
+    """
     logger.info(f"Processing PDF: {pdf_path}")
 
     try:
+        validate_pdf_path(pdf_path)
+
         size_bytes = os.path.getsize(pdf_path)
         size_mb = round(size_bytes / (1024 * 1024), 3)
 
         reader = PdfReader(pdf_path)
         pages = len(reader.pages)
 
-        metadata = reader.metadata or {}
+        metadata: dict[str, Any] = reader.metadata or {}
 
         # Taking raw date returned by PDF
         created_raw = metadata.get("/CreationDate")
@@ -44,9 +63,8 @@ def extract_pdf_metadata(pdf_path):
             "modified": modified,
             "status": "OK"
         }
-
-    except Exception as e:
-        logger.error(f"Error processing {pdf_path}: {e}")
+    except Exception as exc:
+        logger.error(f"Error processing {pdf_path}: {exc}")
         return {
             "file_name": os.path.basename(pdf_path),
             "file_path": pdf_path,
@@ -58,10 +76,20 @@ def extract_pdf_metadata(pdf_path):
             # "producer": None,
             "created": None,
             "modified": None,
-            "status": f"ERROR: {str(e)}"
+            "status": f"ERROR: {str(exc)}"
         }
 
-def scan_pdf_folder(abs_folder_path, recursive=True):
+def scan_pdf_folder(abs_folder_path: str, recursive: bool = True) -> List[Dict[str, Optional[Any]]]:
+    """Scan a folder for PDF files and extract metadata for each.
+
+    Args:
+        abs_folder_path (str): Absolute or relative path to the folder to scan.
+        recursive (bool, optional): Whether to scan subdirectories. Defaults to True.
+
+    Returns:
+        List[Dict[str, Optional[Any]]]: A list of metadata dictionaries for each PDF found.
+    """
+
     folder_path = os.path.abspath(abs_folder_path)
     logger.info(f"Scanning folder: {folder_path} (recursive={recursive})")
 
